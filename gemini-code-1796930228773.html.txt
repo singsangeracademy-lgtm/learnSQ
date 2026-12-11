@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yamaha SEQTRAK — Sequencer & MIDI Study Guide</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --panel-2: #1f2634;
+      --text: #eef2f7;
+      --muted: #9aa6bc;
+      --accent: #ff6b2b;
+      --accent-2: #38bdf8;
+      --purple: #a855f7;
+      --border: #2a3346;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header span { color: var(--muted); font-size: 0.9rem; }
+    .container {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    nav {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: fit-content;
+    }
+    nav button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    nav button:hover { background: var(--panel-2); }
+    nav button.active {
+      background: rgba(255, 107, 43, 0.16);
+      color: #ff986b;
+      border-left: 3px solid var(--accent);
+      font-weight: 600;
+    }
+    .stage {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .audio-bar {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #2b3549;
+      color: var(--text);
+    }
+    .grid-16 {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    @media (max-width: 600px) {
+      .grid-16 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .step {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .step.on { background: rgba(255, 107, 43, 0.25); border-color: var(--accent); }
+    .step.plock { background: rgba(168, 85, 247, 0.28); border-color: var(--purple); }
+    .script-box {
+      background: #12161f;
+      border-left: 3px solid var(--accent-2);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 16px;
+    }
+    .quiz-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .quiz-item button {
+      margin-top: 8px;
+      margin-right: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .feedback { margin-top: 8px; font-size: 0.9rem; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Yamaha SEQTRAK — Traditional Sequencer &amp; MIDI Guide</h1>
+      <span>Visual Study Player with Browser Narration</span>
+    </div>
+    <span id="chapterCounter">Lesson 1 of 5</span>
+  </header>
+
+  <div class="container">
+    <nav id="chapterList"></nav>
+    <main class="stage">
+      <div class="audio-bar">
+        <button class="btn" id="playBtn">Play Narration</button>
+        <button class="btn secondary" id="stopBtn">Stop</button>
+        <label style="font-size:0.85rem;color:var(--muted);">
+          Speed:
+          <select id="rateSelect" style="background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px;">
+            <option value="0.9">0.9x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+          </select>
+        </label>
+        <span id="speechStatus" style="font-size:0.85rem;color:var(--muted);">Ready</span>
+      </div>
+      <div id="lessonContent"></div>
+    </main>
+  </div>
+
+  <script>
+    const lessons = [
+      {
+        title: "1. Projects, 11 Tracks & Patterns",
+        narration: "Welcome to your SEQTRAK sequencer guide. Each project holds 11 tracks: seven drum tracks from Kick to Perc 2, three synth tracks—Synth 1, Synth 2, and DX—plus a Sampler track. Each track can hold up to six patterns of up to 128 steps.",
+        body: `
+          <h2>1. Projects, 11 Tracks &amp; Patterns</h2>
+          <p>Think of each <strong>Project</strong> (up to 8 per device) as a song container holding <strong>11 tracks</strong> and up to <strong>6 patterns</strong> per track (up to <strong>128 steps</strong> per pattern).</p>
+          <p><strong>Tracks:</strong> KICK, SNARE, CLAP, HAT 1, HAT 2, PERC 1, PERC 2, SYNTH 1 (AWM2), SYNTH 2 (AWM2), DX (FM), SAMPLER.</p>
+          <p><strong>Tip:</strong> Press a Track knob while stopped to audition its sound without starting playback.</p>
+        `
+      },
+      {
+        title: "2. Step Input vs. Melodic Entry",
+        narration: "Drum tracks open straight into step editing on the 16 drum keys. For melodic or sampler tracks, hold PAGE and press the Synth or Sampler knob to enter Step Input mode. You can also use the seven synth keys, press ALL plus KEY for a piano layout on the drum keys, or use Chord mode.",
+        body: `
+          <h2>2. Step Input vs. Melodic Entry</h2>
+          <p>Drum tracks use the 16 Drum keys directly as steps. Melodic/Sampler tracks default to playing, so hold <strong>[PAGE]</strong> + press a <strong>Synth or SAMPLER knob</strong> to toggle <strong>Step Input mode</strong>.</p>
+          <div class="grid-16">
+            <div class="step on">1<br><small>Kick</small></div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+            <div class="step on">5<br><small>Kick</small></div>
+            <div class="step">6</div>
+            <div class="step">7</div>
+            <div class="step">8</div>
+            <div class="step on">9<br><small>Kick</small></div>
+            <div class="step">10</div>
+            <div class="step">11</div>
+            <div class="step">12</div>
+            <div class="step on">13<br><small>Kick</small></div>
+            <div class="step">14</div>
+            <div class="step">15</div>
+            <div class="step">16</div>
+          </div>
+          <p><strong>Keyboard tricks:</strong> Press <strong>[ALL] + [KEY]</strong> for a piano layout on the Drum keys, or set a Synth track to <strong>CHORD</strong> and hold <strong>[ALL]</strong> + a Synth key to customize chord notes.</p>
+        `
+      },
+      {
+        title: "3. Pattern Lengths & Pages",
+        narration: "Patterns can run up to 128 steps. Adjust drum pattern length by holding PAGE and turning the Drum Track knob, or use BAR LENGTH on melodic and sampler tracks. When a pattern is longer than 16 steps, use PAGE to flip between 16-step pages.",
+        body: `
+          <h2>3. Pattern Lengths &amp; Pages</h2>
+          <p>Set longer phrase lengths (32, 64, or 128 steps) when you want sequences to feel more like traditional MIDI clips instead of short 1-bar loops.</p>
+          <ul>
+            <li><strong>Drum length:</strong> Hold <strong>[PAGE]</strong> + turn Drum Track knob (1–128 steps).</li>
+            <li><strong>Synth / Sampler length:</strong> Use the <strong>[BAR LENGTH]</strong> button.</li>
+            <li><strong>Pages:</strong> Press <strong>[PAGE]</strong> (or hold <strong>[PAGE]</strong> + turn <strong>[ALL]</strong>) to view 16-step pages beyond step 16.</li>
+          </ul>
+        `
+      },
+      {
+        title: "4. Parameter Locks & Live Control",
+        narration: "To automate filter sweeps, pitch, or effects on specific steps without extra MIDI lanes, hold a lit Drum key and turn a Sound Design knob. The step lights purple. Push down while turning for wider parameter sweeps.",
+        body: `
+          <h2>4. Parameter Locks &amp; Live Control</h2>
+          <div class="grid-16">
+            <div class="step on">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step plock">4<br><small>P-Lock</small></div>
+            <div class="step on">5</div>
+            <div class="step">6</div>
+            <div class="step">7</div>
+            <div class="step plock">8<br><small>P-Lock</small></div>
+            <div class="step on">9</div>
+            <div class="step">10</div>
+            <div class="step">11</div>
+            <div class="step">12</div>
+            <div class="step on">13</div>
+            <div class="step">14</div>
+            <div class="step">15</div>
+            <div class="step">16</div>
+          </div>
+          <p>Hold a lit <strong>Drum key</strong> + turn a <strong>Sound Design knob</strong> to lock per-step values (purple LED). Turn the <strong>[ALL]</strong> knob to switch patterns across all 11 tracks at once.</p>
+        `
+      },
+      {
+        title: "5. External MIDI & Quick Check",
+        narration: "SEQTRAK connects over USB-C or its MIDI IN and OUT breakout cable. Always power down before connecting or disconnecting the MIDI breakout cable. Open the SEQTRAK app for deeper sound editing, mixer views, and song arrangements.",
+        body: `
+          <h2>5. External MIDI &amp; Quick Check</h2>
+          <p>Use <strong>USB-C</strong> or the <strong>MIDI IN/OUT</strong> breakout cable (power down before connecting/disconnecting the breakout cable) to integrate SEQTRAK with external gear or a DAW, and use the <strong>SEQTRAK app</strong> for deeper editing and Song/Scene arrangements.</p>
+          <div class="quiz-item">
+            <strong>Check 1:</strong> How do you enter Step Input mode on a Synth or SAMPLER track?
+            <div>
+              <button onclick="checkQ(1, true)">Hold [PAGE] + press Synth/SAMPLER knob</button>
+              <button onclick="checkQ(1, false)">Press VOL+ and MUTE</button>
+            </div>
+            <div class="feedback" id="fb1"></div>
+          </div>
+          <div class="quiz-item">
+            <strong>Check 2:</strong> What does holding a lit Drum key and turning a Sound Design knob do?
+            <div>
+              <button onclick="checkQ(2, true)">Creates a Parameter Lock (purple step)</button>
+              <button onclick="checkQ(2, false)">Deletes the project</button>
+            </div>
+            <div class="feedback" id="fb2"></div>
+          </div>
+        `
+      }
+    ];
+
+    let currentIdx = 0;
+    const navEl = document.getElementById("chapterList");
+    const contentEl = document.getElementById("lessonContent");
+    const counterEl = document.getElementById("chapterCounter");
+    const statusEl = document.getElementById("speechStatus");
+
+    function renderNav() {
+      navEl.innerHTML = "";
+      lessons.forEach((l, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = l.title;
+        if (i === currentIdx) btn.classList.add("active");
+        btn.onclick = () => selectLesson(i);
+        navEl.appendChild(btn);
+      });
+    }
+
+    function selectLesson(i) {
+      window.speechSynthesis?.cancel();
+      currentIdx = i;
+      counterEl.textContent = `Lesson ${i + 1} of ${lessons.length}`;
+      renderNav();
+      contentEl.innerHTML = `
+        ${lessons[i].body}
+        <div class="script-box"><strong>Narration Script:</strong> ${lessons[i].narration}</div>
+      `;
+      statusEl.textContent = "Ready";
+    }
+
+    function checkQ(num, ok) {
+      const el = document.getElementById("fb" + num);
+      el.textContent = ok ? "Correct!" : "Not quite—try the other option.";
+    }
+
+    document.getElementById("playBtn").onclick = () => {
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "Browser speech synthesis not supported; read script below.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(lessons[currentIdx].narration);
+      utter.rate = parseFloat(document.getElementById("rateSelect").value || "1");
+      utter.onstart = () => statusEl.textContent = "Speaking...";
+      utter.onend = () => statusEl.textContent = "Finished";
+      utter.onerror = () => statusEl.textContent = "Audio unavailable";
+      window.speechSynthesis.speak(utter);
+    };
+
+    document.getElementById("stopBtn").onclick = () => {
+      window.speechSynthesis?.cancel();
+      statusEl.textContent = "Stopped";
+    };
+
+    selectLesson(0);
+  </script>
+</body>
+</html>
